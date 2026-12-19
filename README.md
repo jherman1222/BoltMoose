@@ -22,6 +22,8 @@ Open **docs/index.html** locally or serve the docs folder. No build, login, API 
 
 ## Finding a starting point
 
+[Try BoltMoose in your browser](https://jherman1222.github.io/BoltMoose/). On your first visit, choose interests, intended audience, difficulty and learning mode or skip setup. Change these in Study preferences. Preferences stay in this browser and are separate from exported results. Anyone using the same browser profile can see its local history.
+
 Search the workshop by audience and difficulty independently. Add a three-question starter on counting, playground physics or simple machines. Early childhood activities are for adults to read aloud and operate. These tags are guidance for choosing material, not an assessment of anyone’s abilities.
 
 ## Feed the Moose

@@ -18,3 +18,48 @@ function installStarter(i){
 let p=starters[i];validate(p)
 if(!write(storage,[...read(storage),p]))return alert('Browser storage unavailable.')
 register(p);save=false;guided=true;switchTo(names.length-1);learn()}
+
+// Anonymous, device-local defaults. Keep preferences independent of quiz history.
+const prefsKey='BoltMoose.preferences.v1'
+const interests=['Mechanics','Sensors & automation','Math & science','Early learning','Make my own modules']
+function getPrefs(){
+ let [p]=read(prefsKey)
+ if(!p||!Array.isArray(p.likes))return null
+ return {aud:stages.includes(p.aud)?p.aud:stages[0],level:levels.includes(p.level)?p.level:levels[0],likes:interests.filter(k=>p.likes.includes(k)),mode:['Learn','Guided','Test'].includes(p.mode)?p.mode:'Guided',skip:!!p.skip}
+}
+let prefs
+function configure(){
+ let p=prefs||{likes:[]}
+ show(hero()+'<div class="row"><h1>What brings you here?</h1><button class="compact" onclick="skipSetup()">'+(prefs?'Cancel':'Skip')+'</button></div><p class="muted">Optional · No account. Choose a study level for yourself or someone you teach. Preferences stay in this browser.</p><div class="choices">'+interests.map((s,i)=>'<label><input type="checkbox" id="like'+i+'" '+(p.likes.includes(s)?'checked':'')+'>'+s+'</label>').join('')+'</div><div class="filters2"><label>Audience<select id="stagePref">'+options(stages,p.aud)+'</select></label><label>Difficulty<select id="levelPref">'+options(levels,p.level)+'</select></label></div><label>Preferred mode<select id="modePref">'+options(['Learn','Guided','Test'],p.mode||'Guided')+'</select></label><button class="go" onclick="saveSetup()">Show my starting points →</button>'+(prefs&&!prefs.skip?'<button onclick="usePrefs({likes:[],skip:true})">Clear preferences · keep scores</button>':''))
+}
+function saveSetup(){usePrefs({aud:$('stagePref').value,level:$('levelPref').value,mode:$('modePref').value,likes:interests.filter((_,i)=>$('like'+i).checked)})}
+function skipSetup(){if(prefs)home();else usePrefs({likes:[],skip:true})}
+function usePrefs(p){
+ if(!write(prefsKey,[p]))alert('Storage unavailable. Preferences will last for this visit only.')
+ prefs=p;startHome()
+}
+function startHome(){
+ if(!prefs||prefs.skip){m=0;guided=false;pace=0;save=true}
+ else{
+ m=prefs.likes.includes(interests[1])&&!prefs.likes.includes(interests[0])?1:0
+ guided=prefs.mode!=='Test';pace=guided||m?2:0;save=!guided
+ }
+ n=5;topic='Mixed';home()
+}
+function recommend(){
+ let bar='<button class="pref" onclick="configure()">Study preferences ⚙</button>'
+ if(!prefs||prefs.skip)return bar
+ let p=prefs,links=[],level=p.level,age=p.aud
+ for(let i=0;i<names.length;i++){
+ let relevant=!p.likes.length||i===0&&p.likes.some(k=>[interests[0],interests[2]].includes(k))||i===1&&p.likes.includes(interests[1])||i>1
+ if(relevant&&matchTag(i,age,level))links.push('<button onclick="startPick('+i+')">'+p.mode+' · '+names[i]+' →</button>')
+ }
+ let starter=starterLinks('',age,level)
+ if(!p.likes.includes(interests[3])&&!p.likes.includes(interests[2])&&stages.indexOf(age)===0&&p.likes.length)starter=''
+ return bar+'<details open><summary>Your starting points</summary><p class="muted">'+age+' · '+level+'</p>'+links.join('')+starter+(!links.length&&!starter?'<p>No exact match yet. Build a module or try a different difficulty.</p>':'')+(p.likes.includes(interests[4])?'<button onclick="builder()">Open the module workshop →</button>':'')+'</details>'
+}
+function startPick(i){
+ guided=prefs.mode!=='Test';save=!guided;switchTo(i);if(guided)pace=2
+ if(prefs.mode==='Learn')learn();else home()
+}
+function boot(){prefs=getPrefs();if(!prefs&&!read(key).length&&!read('bench').length&&!read(storage).length)configure();else startHome()}

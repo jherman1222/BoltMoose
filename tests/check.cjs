@@ -1,6 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm')
 const src=['bolt','feedback','solutions','learn','app'].map(n=>fs.readFileSync('docs/'+n+'.js','utf8')).join('\n')
 const test=`
+skipSetup();assert(getPrefs().skip);usePrefs({likes:[interests[1]],aud:stages[7],level:levels[2],mode:"Guided"});assert.equal(m,1);assert(guided);assert(recommend().includes("Guided · Industrial Automation"));assert(!save);usePrefs({likes:[],skip:true});assert(!guided);assert(save);
 for(let i=0;i<2;i++){
 switchTo(i);n=i?36:55;begin();if(!i)assert.deepEqual(groups.map(c=>list.filter(x=>x.cat===c).length),mix)
 while(live)answer(0);home()
