@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Study board · BoltMoose</title>
+<style>
+body{color:#eff6f9;background:#0c151c;font:17px/1.5 system-ui;margin:0 auto;padding:22px;max-width:680px}header{display:flex;align-items:center;justify-content:space-between}img{width:105px}a{color:#76e3f4}h1{font-size:clamp(28px,6vw,42px);margin:12px 0}h2{font-size:21px}section{padding:18px;border-radius:15px;background:#172630;border:1px solid #38515e;margin:20px 0}button,.button{display:block;text-align:center;box-sizing:border-box;background:#ffcf34;color:#101820;text-decoration:none;font:bold 16px system-ui;border:0;border-radius:10px;padding:14px;margin:15px 0;width:100%;cursor:pointer}small{color:#bed1d9}li{margin:12px 0}input{box-sizing:border-box;padding:12px;font:inherit;width:100%;border-radius:8px;margin:10px 0}ul{padding-left:22px}strong{color:#ffcf34}
+</style>
+<header><div><a href="./">← BoltMoose</a><h1>Study board</h1></div><img src="bolt.png" alt="Bolt the moose"></header>
+<p>See what people are learning or building. Only topics people choose to post appear here. Your searches, quiz results and study preferences stay in your browser.</p>
+<section><h2>Recent topics</h2><small>Load public posts from GitHub. No sign-in needed to browse. Counts represent posts, not unique learners.</small>
+<button id="load">Show community topics</button><div id="out" role="status"></div>
+<a id="all">Browse all study posts on GitHub ↗</a></section>
+<section><h2>Share a topic</h2><p>For adult contributors. Enter a general topic, such as “gear trains” or “PLC troubleshooting”. Leave out names, private test content and employer details.</p>
+<form id="post"><label>What are you studying or building?<input required maxlength="80" placeholder="e.g. Electrical troubleshooting" id="topic"></label>
+<small>This opens a GitHub issue draft. GitHub receives your topic when you open the draft. Submitting it publishes the topic under your GitHub username.</small>
+<button>Open GitHub draft ↗</button></form></section>
+<script>
+const owner='jherman1222/BoltMoose',base='https://github.com/'+owner+'/issues',query='repo:'+owner+' is:issue is:open in:title "[Study]"',out=document.getElementById('out')
+document.getElementById('all').href=base+'?q='+encodeURIComponent(query)
+document.getElementById('post').onsubmit=e=>{
+ e.preventDefault()
+ let t=document.getElementById('topic').value.trim()
+ if(!t)return
+ window.open(base+'/new?'+new URLSearchParams({title:'[Study] '+t,body:'I’m learning or building a module on this topic. Keep this post public only if you are comfortable sharing it. Close the issue to remove it from the open study board.'}),'_blank','noopener,noreferrer')
+}
+document.getElementById('load').onclick=async function(){
+ this.disabled=true;out.textContent='Checking GitHub…'
+ try{
+ let r=await fetch('https://api.github.com/search/issues?'+new URLSearchParams({q:query,sort:'created',order:'desc',per_page:100}),{credentials:'omit',referrerPolicy:'no-referrer'})
+ if(!r.ok)throw Error()
+ let groups=new Map()
+ for(const item of (await r.json()).items){
+ if(!item.title.startsWith('[Study] ')||!Number.isInteger(item.number))continue
+ let topic=item.title.slice(8).trim().slice(0,80),key=topic.toLowerCase()
+ if(!topic)continue
+ let g=groups.get(key)||{topic,n:0,latest:item.number};g.n++;groups.set(key,g)
+ }
+ out.textContent=groups.size?'From the latest 100 matching open issues':'No open study posts yet.'
+ let ul=document.createElement('ul')
+ for(let g of groups.values()){
+ let li=document.createElement('li'),a=document.createElement('a')
+ a.href=base+'/'+g.latest;a.textContent=g.topic;li.append(a,' · '+g.n+' post'+(g.n===1?'':'s'));ul.append(li)}
+ out.append(ul)
+ }catch{out.textContent='Could not load topics. Use the GitHub link below.'}
+ finally{this.disabled=false}
+}
+</script></html>

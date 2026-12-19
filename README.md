@@ -28,9 +28,11 @@ Search the workshop by audience and difficulty independently. Add a three-questi
 
 ## Feed the Moose
 
-Did this help you prepare for an interview or understand something new? A correction, better diagram or original lesson is welcome.
+Did this help you prepare for an interview or understand something new? [Leave a tip on PayPal](https://www.paypal.me/Metaldetected) if you like. A correction, better diagram or original lesson is welcome.
 
 ## Community
+
+[Browse the study board](https://jherman1222.github.io/BoltMoose/community.html) to see topics people volunteer. Adult contributors can post a public GitHub issue with a title beginning with `[Study] `. Closing it removes it from the open board but does not erase the public issue. No private practice history is included.
 
 See [contribution instructions](CONTRIBUTING.md) to request modules, report confusing questions or submit a lesson. On a standard GitHub Pages project URL, rating forms can open public GitHub issue drafts. Review and submit with a GitHub account or download the report privately. No background submission. Do not share private module text or progress backups.
 
