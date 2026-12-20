@@ -1,0 +1,18 @@
+{
+  "title": "Pneumatic basics",
+  "questions": [
+    {
+      "topic": "Cylinder sizing",
+      "lesson": "Pressure is force per unit area. Use gauge pressure for an ideal extending piston vented on the opposite side. Convert square centimeters to square meters first.",
+      "question": "At 200 kPa gauge, what ideal force acts on 0.002 square meters?",
+      "answer": "400 N",
+      "distractors": [
+        "40 N",
+        "100 N"
+      ],
+      "hint": "Convert kPa to Pa. Multiply by area.",
+      "solution": "F = pA. Convert 200 kPa to 200000 Pa. Multiply by 0.002 m² to get 400 N."
+    }
+  ]
+}
+

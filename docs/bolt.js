@@ -21,7 +21,7 @@ register(p);save=false;guided=true;switchTo(names.length-1);learn()}
 
 // Anonymous, device-local defaults. Keep preferences independent of quiz history.
 const prefsKey='BoltMoose.preferences.v1'
-const interests=['Mechanics','Sensors & automation','Math & science','Early learning','Make my own modules']
+const interests=['Mechanics','Sensors & automation','Math & science','Early learning','Make my own modules',...Object.keys(shelves.Subjects).filter(k=>k!=='Early learning'),'Ham radio','Trivia']
 function getPrefs(){
  let [p]=read(prefsKey)
  if(!p||!Array.isArray(p.likes))return null
@@ -30,7 +30,7 @@ function getPrefs(){
 let prefs
 function configure(){
  let p=prefs||{likes:[]}
- show(hero()+'<div class="row"><h1>What brings you here?</h1><button class="compact" onclick="skipSetup()">'+(prefs?'Cancel':'Skip')+'</button></div><p class="muted">Optional · No account. Choose a study level for yourself or someone you teach. Preferences stay in this browser.</p><div class="choices">'+interests.map((s,i)=>'<label><input type="checkbox" id="like'+i+'" '+(p.likes.includes(s)?'checked':'')+'>'+s+'</label>').join('')+'</div><div class="filters2"><label>Audience<select id="stagePref">'+options(stages,p.aud)+'</select></label><label>Difficulty<select id="levelPref">'+options(levels,p.level)+'</select></label></div><label>Preferred mode<select id="modePref">'+options(['Learn','Guided','Test'],p.mode||'Guided')+'</select></label><button class="go" onclick="saveSetup()">Show my starting points →</button>'+(prefs&&!prefs.skip?'<button onclick="usePrefs({likes:[],skip:true})">Clear preferences · keep scores</button>':''))
+ show(hero()+'<div class="row"><h1>What do you want to learn?</h1><button class="compact" onclick="skipSetup()">'+(prefs?'Cancel':'Skip')+'</button></div><p class="muted">Optional · No account. Choose a study level for yourself or someone you teach. Preferences stay in this browser.</p><button onclick="explore()">Browse without setting preferences →</button><div class="choices">'+interests.map((s,i)=>'<label><input type="checkbox" id="like'+i+'" '+(p.likes.includes(s)?'checked':'')+'>'+s+'</label>').join('')+'</div><div class="filters2"><label>Audience<select id="stagePref">'+options(stages,p.aud)+'</select></label><label>Difficulty<select id="levelPref">'+options(levels,p.level)+'</select></label></div><label>Preferred mode<select id="modePref">'+options(['Learn','Guided','Test'],p.mode||'Guided')+'</select></label><button class="go" onclick="saveSetup()">Show my starting points →</button>'+(prefs&&!prefs.skip?'<button onclick="usePrefs({likes:[],skip:true})">Clear preferences · keep scores</button>':''))
 }
 function saveSetup(){usePrefs({aud:$('stagePref').value,level:$('levelPref').value,mode:$('modePref').value,likes:interests.filter((_,i)=>$('like'+i).checked)})}
 function skipSetup(){if(prefs)home();else usePrefs({likes:[],skip:true})}
@@ -51,15 +51,17 @@ function recommend(){
  if(!prefs||prefs.skip)return bar
  let p=prefs,links=[],level=p.level,age=p.aud
  for(let i=0;i<names.length;i++){
- let relevant=!p.likes.length||i===0&&p.likes.some(k=>[interests[0],interests[2]].includes(k))||i===1&&p.likes.includes(interests[1])||i>1
+ let relevant=!p.likes.length||i===0&&p.likes.some(k=>[interests[0],interests[2]].includes(k))||i===1&&p.likes.includes(interests[1])||i>1&&p.likes.some(k=>matches(names[i]+' '+modules[i].map(x=>x.cat).join(' '),k))
  if(relevant&&matchTag(i,age,level))links.push('<button onclick="startPick('+i+')">'+p.mode+' · '+names[i]+' →</button>')
  }
  let starter=starterLinks('',age,level)
  if(!p.likes.includes(interests[3])&&!p.likes.includes(interests[2])&&stages.indexOf(age)===0&&p.likes.length)starter=''
- return bar+'<details open><summary>Your starting points</summary><p class="muted">'+age+' · '+level+'</p>'+links.join('')+starter+(!links.length&&!starter?'<p>No exact match yet. Build a module or try a different difficulty.</p>':'')+(p.likes.includes(interests[4])?'<button onclick="builder()">Open the module workshop →</button>':'')+'</details>'
+ const picks=p.likes.filter(k=>interests.indexOf(k)>=5).map(k=>k==='Trivia'?'<button onclick="triviaMenu()">Play trivia →</button>':'<button onclick="explore(undefined,undefined,interests['+interests.indexOf(k)+'])">Explore '+k+' →</button>').join('')
+ return bar+picks+'<details '+(picks?'':'open')+'><summary>Your starting points</summary><p class="muted">'+age+' · '+level+'</p>'+links.slice(0,3).join('')+starter+(!links.length&&!starter?'<p>No exact match yet. Build a module or try a different difficulty.</p>':'')+(p.likes.includes(interests[4])?'<button onclick="builder()">Open the module workshop →</button>':'')+'</details>'
 }
 function startPick(i){
  guided=prefs.mode!=='Test';save=!guided;switchTo(i);if(guided)pace=2
  if(prefs.mode==='Learn')learn();else home()
 }
 function boot(){prefs=getPrefs();if(!prefs&&!read(key).length&&!read('bench').length&&!read(storage).length)configure();else startHome()}
+

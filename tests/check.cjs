@@ -1,6 +1,14 @@
 const fs=require('node:fs'),vm=require('node:vm')
-const src=['bolt','feedback','solutions','learn','app'].map(n=>fs.readFileSync('docs/'+n+'.js','utf8')).join('\n')
+const src=['explore','bolt','feedback','solutions','learn','app'].map(n=>fs.readFileSync('docs/'+n+'.js','utf8')).join('\n')
 const test=`
+assert(paths.length>=80)
+assert(paths.filter(p=>p[2]==='FCC Technician').length>=2)
+assert(matches('Ham Radio Technician','radio ham'))
+assert.equal(validate(triviaPack()).questions.length,24)
+assert.equal(validate({...example,title:'x'.repeat(67)}).title.length,67)
+assert.throws(()=>validate({...example,title:'x'.repeat(121)}),/120/)
+assert(libraryEntries().some(e=>e.name.includes('Pneumatic basics')))
+for(const item of published)assert.equal(validate(JSON.parse(fs.readFileSync('docs/published/'+item.file,'utf8'))).title,item.name)
 skipSetup();assert(getPrefs().skip);usePrefs({likes:[interests[1]],aud:stages[7],level:levels[2],mode:"Guided"});assert.equal(m,1);assert(guided);assert(recommend().includes("Guided · Industrial Automation"));assert(!save);usePrefs({likes:[],skip:true});assert(!guided);assert(save);
 for(let i=0;i<2;i++){
 switchTo(i);n=i?36:55;begin();if(!i)assert.deepEqual(groups.map(c=>list.filter(x=>x.cat===c).length),mix)
@@ -20,4 +28,5 @@ save=false;begin();finish();home();assert.equal(log.length,3)
 console.log('Checks passed')
 `
 const submitted=fs.readdirSync('modules').filter(n=>n.endsWith('.json')).map(n=>JSON.parse(fs.readFileSync('modules/'+n)))
-vm.runInNewContext(src+'\n'+test,{submitted,console,assert:require('node:assert'),document:{getElementById:()=>({})},scrollTo:()=>{},confirm:()=>true,localStorage:{getItem(k){return this[k]},setItem(k,v){this[k]=v}},setInterval:()=>0,clearInterval:()=>{},location:{hostname:'sample.github.io',pathname:'/project/'}})
+vm.runInNewContext(src+'\n'+test,{submitted,fs,console,assert:require('node:assert'),document:{getElementById:()=>({})},scrollTo:()=>{},confirm:()=>true,localStorage:{getItem(k){return this[k]},setItem(k,v){this[k]=v}},setInterval:()=>0,clearInterval:()=>{},location:{hostname:'sample.github.io',pathname:'/project/'}})
+
