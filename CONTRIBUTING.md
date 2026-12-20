@@ -6,6 +6,12 @@ For a module, use the workshop or copy modules/pneumatics.json. Give each file a
 
 Submit the JSON under modules/. These are downloadable examples, not automatically installed. Validate the file using the workshop, import it, run all three modes and review distractors. Maintainers should request a second technical review before merging.
 
+## Publishing a reviewed module
+
+A local import never enters the shared catalog. For a public contribution, submit only the module JSON in a pull request under `modules/`. Keep progress backups and personal information out of the repository. Use a title of up to 120 characters and text fields of up to 2500 characters.
+
+After checking the answers and reviewing the content, a maintainer can copy the accepted JSON to `docs/published/` and add its exact title, filename and searchable terms to `published` in `docs/explore.js`. Include the relevant study idea in the terms so the module appears under every matching path. Run `node tests/check.cjs` and test installation over HTTP before merging. Published packs are copied to local storage when installed. Edits to the catalog do not overwrite local copies.
+
 ## Feedback
 From the repository root with GitHub CLI authenticated, run
 
@@ -18,3 +24,4 @@ The summary groups parseable draft reports by question family or module and show
 ## Audience and difficulty
 
 An optional audience array takes one or more exact labels from stages in docs/bolt.js (except the filter All audiences). The optional difficulty string is Beginner, Intermediate, Advanced or Mixed. Omitted tags keep older packs compatible. Use the workshop to generate an example. Avoid personal information. Write early childhood packs for an adult facilitator, with short read-aloud prompts and no time pressure.
+
